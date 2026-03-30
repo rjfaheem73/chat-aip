@@ -3,32 +3,32 @@ import express from "express";
 const app = express();
 app.use(express.json());
 
-// test route
+// Test route
 app.get("/", (req, res) => {
-  res.send("Server working ✅");
+  res.send("Server is working ✅");
 });
 
-// chat route
+// Chat route
 app.post("/chat", async (req, res) => {
   try {
     const userMessage = req.body.message;
 
-    const response = await fetch("https://api.openai.com/v1/chat/completions", {
+    const response = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
       headers: {
-        "Authorization": "Bearer YOUR_API_KEY",
-        "Content-Type": "application/json"
+        Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
+        "Content-Type": "application/json",
       },
       body: JSON.stringify({
         model: "gpt-4o-mini",
-        messages: [{ role: "user", content: userMessage }]
-      })
+        input: userMessage,
+      }),
     });
 
     const data = await response.json();
 
     res.json({
-      reply: data.choices?.[0]?.message?.content || "No reply"
+      reply: data.output[0].content[0].text,
     });
 
   } catch (error) {
@@ -36,6 +36,8 @@ app.post("/chat", async (req, res) => {
   }
 });
 
-app.listen(3000, () => {
-  console.log("Server running 🚀");
+// PORT FIX
+const PORT = 3000;
+app.listen(PORT, "0.0.0.0", () => {
+  console.log("Server running 🚀 on port " + PORT);
 });
